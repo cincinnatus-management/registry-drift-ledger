@@ -1,0 +1,26 @@
+[
+ {
+  "file": "NPPES_Data_Dissemination_110226_110826_Weekly_V2.zip",
+  "sha256": "080d7707861576c58d769796c5991904c7bd8a183c2cb7db76159c9a98ca1e5a",
+  "member": "npidata_pfile_20261102-20261108.csv",
+  "rows": 31562
+ },
+ {
+  "file": "NPPES_Data_Dissemination_110926_111526_Weekly_V2.zip",
+  "sha256": "cfdac80d3056c24428d8a96dc4b02c5a3cda336c44ea6016e416657cb2e35054",
+  "member": "npidata_pfile_20261109-20261115.csv",
+  "rows": 29288
+ },
+ {
+  "file": "NPPES_Data_Dissemination_111626_112226_Weekly_V2.zip",
+  "sha256": "d0e73f9d00ee816d1053d9c1005bd429183b13fce3ebf55bc2fde382274d2897",
+  "member": "npidata_pfile_20261116-20261122.csv",
+  "rows": 31024
+ },
+ {
+  "file": "NPPES_Data_Dissemination_112326_112926_Weekly_V2.zip",
+  "sha256": "7505d1bc29d416cac13e1515555a34e1e0236c14e03343810ad6caa63388acdb",
+  "member": "npidata_pfile_20261123-20261129.csv",
+  "rows": 56074
+ }
+]

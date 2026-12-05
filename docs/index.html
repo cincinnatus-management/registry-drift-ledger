@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registry Drift Ledger — weekly NPI transitions from CMS NPPES</title>
+<meta name="description" content="Hash-chained weekly ledger of NPI registry transitions (deactivations, reactivations, new enumerations, address and taxonomy changes) built from CMS NPPES weekly incremental files. Check your own NPI list in-browser.">
+<style>
+:root{--ink:#15181d;--mut:#5b6470;--line:#e3e6ea;--bg:#fbfbfc;--acc:#0b5fff;--warn:#b45309;--bad:#b91c1c;--ok:#15803d}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--acc)}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:1.9rem;margin:0 0 6px}
+h2{font-size:1.25rem;margin:36px 0 10px}
+.sub{color:var(--mut);margin:0 0 22px;max-width:760px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card .k{font-size:.78rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.card .v{font-size:1.7rem;font-weight:650;font-variant-numeric:tabular-nums}
+.card .n{font-size:.8rem;color:var(--mut)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:.92rem}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f4f6f8;font-weight:600;font-size:.8rem;color:var(--mut)}
+tr:last-child td{border-bottom:0}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+code{font:13px/1.5 ui-monospace,Consolas,Menlo,monospace;background:#f1f3f5;padding:1px 5px;border-radius:4px;word-break:break-all}
+.hash{font:12px/1.5 ui-monospace,Consolas,Menlo,monospace;color:var(--mut)}
+textarea{width:100%;min-height:150px;border:1px solid #c9ced4;border-radius:10px;padding:12px;font:14px/1.5 ui-monospace,Consolas,Menlo,monospace;background:#fff}
+button{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:11px 20px;font-weight:600;font-size:1rem;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.6;cursor:default}
+.chk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.res{margin-top:16px;display:none}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:600}
+.pill.d{background:#fee2e2;color:var(--bad)}
+.pill.r{background:#dcfce7;color:var(--ok)}
+.pill.n{background:#dbeafe;color:#1d4ed8}
+.pill.u{background:#f1f3f5;color:var(--mut)}
+.note{font-size:.86rem;color:var(--mut)}
+.warn{color:var(--warn)}
+footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);font-size:.85rem;color:var(--mut)}
+ul{padding-left:20px}
+li{margin:4px 0}
+@media print{.chk{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Registry Drift Ledger</h1>
+<p class="sub">A hash-chained, week-by-week record of what changed in the National Provider Identifier registry: who deactivated, who reactivated, who was newly enumerated, and which practice addresses, names, credentials, licenses and taxonomies moved. Built from the CMS NPPES weekly incremental files; every block is reproducible from the source zip's SHA-256.</p>
+
+<div class="cards" id="cards"></div>
+<p class="note" id="srcnote"></p>
+
+<div class="chk">
+<h2 style="margin-top:0">Check your own NPI list</h2>
+<p style="margin:8px 0 10px" class="note">Paste up to 5,000 NPIs (one per line, or comma/space separated). The list never leaves this browser tab: the check runs entirely in JavaScript against the published index.</p>
+<textarea id="npis" placeholder="1234567893
+1720351426, 1841222965 …"></textarea>
+<button id="run">Check list</button> <button id="dl" style="background:#fff;color:var(--ink);border:1px solid #c9ced4" disabled>Download CSV</button>
+<div class="res" id="res"></div>
+</div>
+
+<h2>Weekly blocks</h2>
+<table id="blocks">
+<thead><tr><th>Week</th><th>NPIs changed</th><th>Deactivated</th><th>Reactivated</th><th>New</th><th>Chain head</th></tr></thead>
+<tbody></tbody>
+</table>
+
+<h2>How the chain works</h2>
+<p>Each weekly block stores the SHA-256 of the CMS source zip, the row count, the derived transition statistics, and the previous block's hash. Its own hash is the SHA-256 of that canonical JSON, so editing any historical block breaks every later one. <code>verify.py</code> in the repository recomputes the whole chain; the source zips remain downloadable from CMS so a third party can rebuild and compare.</p>
+
+<h2>Why weekly snapshots matter</h2>
+<p>NPPES only keeps the four most recent weekly files on its download page, and the monthly file is a current-state snapshot with no history. A provider whose record changed three weeks ago, and changed again last week, looks identical to one that never changed. For credentialing teams reconciling directory accuracy obligations, that missing history is the audit trail. This ledger starts the record now and keeps it.</p>
+
+<h2>What's in each weekly block</h2>
+<ul>
+<li><strong>Deactivations</strong> and the stated reason code, with the NPI's prior address and taxonomy still attached.</li>
+<li><strong>Reactivations</strong>, which usually signal a practice re-opening or a corrected deactivation.</li>
+<li><strong>New enumerations</strong>, i.e. providers entering the registry that week.</li>
+<li><strong>Field-level presence</strong> for names, credentials, practice and mailing addresses, phones, licenses and taxonomies, so you can see which kind of drift spiked.</li>
+</ul>
+
+<footer>
+<p><strong>Source:</strong> <a href="https://download.cms.gov/nppes/NPI_Files.html">CMS NPPES Data Dissemination Files, V.2 weekly updates</a> (public domain U.S. Government data). Not affiliated with CMS. Per CMS: issuance of an NPI does not ensure or validate that a provider is licensed or credentialed.</p>
+<p><strong>Rebuild it yourself:</strong> <code>python build_ledger.py &amp;&amp; python verify.py</code> in the <a href="https://github.com/cincinnatus-management/registry-drift-ledger">source repository</a>.</p>
+<p>Maintained by Cincinnatus Management LLC, 12060 Trotwood Dr, Austin, TX 78753-6967 &middot; <a href="mailto:info@cincinnatusmanagement.com">info@cincinnatusmanagement.com</a></p>
+</footer>
+</div>
+<script>
+(async function(){
+  const $ = s => document.querySelector(s);
+  const [ledger, summary, idx] = await Promise.all([
+    fetch('data/ledger.json').then(r=>r.json()),
+    fetch('data/latest-summary.json').then(r=>r.json()),
+    fetch('data/npi-index.json').then(r=>r.json()).catch(()=>null)
+  ]);
+  const fmt = n => n.toLocaleString('en-US');
+  const L = summary.latest;
+  $('#cards').innerHTML = [
+    ['Weeks on record', summary.weeks, 'since '+summary.first_week],
+    ['NPIs changed, latest week', fmt(L.npis_changed), summary.latest_week_start+' → '+summary.latest_week_end],
+    ['Deactivated, latest week', fmt(L.deactivated), 'reactivations: '+fmt(L.reactivated)],
+    ['New enumerations, latest week', fmt(L.new_enumerations), 'entered the registry'],
+    ['NPIs changed, all weeks', fmt(summary.total_npis_changed), 'across '+summary.weeks+' blocks']
+  ].map(([k,v,n])=>`<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join('');
+  $('#srcnote').innerHTML = `Latest block built from <code>${summary.latest_source_file}</code> (SHA-256 <span class="hash">${summary.latest_source_sha256}</span>). Chain head <span class="hash">${summary.latest_head_hash}</span>.`;
+  $('#blocks tbody').innerHTML = ledger.map(b=>{
+    const s=b.stats;
+    return `<tr><td>${b.week_start}<br><span class="note">to ${b.week_end}</span></td>
+      <td class="num">${fmt(s.npis_changed)}</td><td class="num">${fmt(s.deactivated)}</td>
+      <td class="num">${fmt(s.reactivated)}</td><td class="num">${fmt(s.new_enumerations)}</td>
+      <td><code>${b.hash.slice(0,16)}…</code></td></tr>`;
+  }).join('');
+  let lastRows=null;
+  $('#run').addEventListener('click',()=>{
+    if(!idx){ $('#res').style.display='block'; $('#res').innerHTML='<p class="warn">Index not loaded. Reload the page.</p>'; return; }
+    const raw=$('#npis').value;
+    const toks=raw.split(/[\s,;]+/).filter(Boolean);
+    const npis=[...new Set(toks.map(t=>t.replace(/\D/g,'')))].filter(n=>n.length===10).slice(0,5000);
+    const weeks=ledger.map(b=>b.week_start);
+    const rows=npis.map(n=>{const e=idx[n]||null;return {npi:n,weeks:e?weeks.map(w=>e[w]||''):null};});
+    const hit=rows.filter(r=>r.weeks);
+    const newly=rows.filter(r=>r.weeks&&r.weeks.some(f=>f.includes('N')));
+    const deact=rows.filter(r=>r.weeks&&r.weeks.some(f=>f.includes('D')));
+    lastRows=rows;
+    const pill=f=>!f?'<span class="pill u">—</span>':[...f].map(c=>`<span class="pill ${c.toLowerCase()}">${c}</span>`).join(' ');
+    $('#res').style.display='block';
+    $('#res').innerHTML=`<p><strong>${fmt(npis.length)}</strong> valid NPIs checked. <strong>${fmt(hit.length)}</strong> had at least one transition in the covered weeks (${fmt(newly.length)} newly enumerated, ${fmt(deact.length)} with a deactivation).</p>
+      <div class="note" style="margin-bottom:6px">D = deactivated &nbsp; R = reactivated &nbsp; N = newly enumerated &nbsp; U = record updated (name / address / taxonomy / license)</div>
+      <div style="max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px"><table><thead><tr><th>NPI</th>${weeks.map(w=>`<th>${w.slice(5)}</th>`).join('')}</tr></thead>
+      <tbody>${hit.slice(0,500).map(r=>`<tr><td>${r.npi}</td>${r.weeks.map(pill).join('')}</tr>`).join('')||'<tr><td colspan="99" class="note">No listed NPI changed during the covered weeks.</td></tr>'}</tbody></table></div>
+      ${hit.length>500?`<p class="note">Showing first 500 of ${fmt(hit.length)}; use Download CSV for all.</p>`:''}`;
+    $('#dl').disabled=!(rows.length&&weeks.length);
+  });
+  $('#dl').addEventListener('click',()=>{
+    const weeks=ledger.map(b=>b.week_start);
+    const head=['npi',...weeks].join(',');
+    const body=lastRows.map(r=>[r.npi,...(r.weeks||weeks.map(()=>''))].join(',')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([head+'\n'+body],{type:'text/csv'}));
+    a.download='npi-drift-check.csv';a.click();URL.revokeObjectURL(a.href);
+  });
+})();
+</script>
+</body>
+</html>

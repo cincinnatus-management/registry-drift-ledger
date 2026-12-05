@@ -1,0 +1,41 @@
+{
+ "generated_from": "CMS NPPES Weekly Incremental NPI Files (V.2), public domain",
+ "weeks": 4,
+ "first_week": "2026-11-02",
+ "latest_week_start": "2026-11-23",
+ "latest_week_end": "2026-11-29",
+ "latest_source_file": "NPPES_Data_Dissemination_112326_112926_Weekly_V2.zip",
+ "latest_source_sha256": "7505d1bc29d416cac13e1515555a34e1e0236c14e03343810ad6caa63388acdb",
+ "latest_head_hash": "a771623390f4293efcf904418a603176c1b308e5866405c0a915cc5d45ce6490",
+ "total_npis_changed": 147948,
+ "latest": {
+  "npis_changed": 56074,
+  "deactivated": 917,
+  "reactivated": 226,
+  "new_enumerations": 7670,
+  "top_states": {
+   "TX": 4294,
+   "FL": 3959,
+   "NY": 3529,
+   "CA": 3488,
+   "PA": 2820,
+   "IL": 2478,
+   "MD": 2294,
+   "MA": 2284,
+   "VA": 2201,
+   "MI": 2136
+  },
+  "top_taxonomies": {
+   "207Q00000X": 2606,
+   "207R00000X": 2273,
+   "111N00000X": 2016,
+   "1041C0700X": 1965,
+   "225100000X": 1837,
+   "106S00000X": 1737,
+   "363LF0000X": 1335,
+   "101YM0800X": 1302,
+   "152W00000X": 1034,
+   "363A00000X": 948
+  }
+ }
+}
