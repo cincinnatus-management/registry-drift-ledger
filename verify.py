@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Independently re-verify the published hash chain. Exit 0 = chain intact."""
 import hashlib, json, os, sys
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "data")
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 blocks = json.load(open(os.path.join(D, "ledger.json"), encoding="utf-8"))
 canon = lambda o: json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 prev, bad = "0" * 64, 0

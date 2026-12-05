@@ -13,7 +13,7 @@ import csv, hashlib, io, json, os, re, sys, zipfile, glob
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(ROOT, "raw", "weekly")
-OUT = os.path.join(ROOT, "docs", "data")
+OUT = os.path.join(ROOT, "data")
 os.makedirs(OUT, exist_ok=True)
 
 # Fields that credentialing / provider-data teams actually track for drift
