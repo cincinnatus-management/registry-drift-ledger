@@ -26,14 +26,16 @@ python verify.py
 
 ## Weekly refresh
 
-`refresh.py` runs unattended every Wednesday 12:00 UTC via GitHub Actions (`.github/workflows/weekly-refresh.yml`), or by hand:
+`refresh.py` is designed to run unattended every Wednesday 12:00 UTC via GitHub Actions (`.github/workflows/weekly-refresh.yml`), or by hand:
 
 ```bash
 python refresh.py            # fetch, build, verify, commit, push
 python refresh.py --dry-run  # fetch, build, verify; no commit or push
 ```
 
-It scrapes the CMS page for the current weekly zips, downloads any that are missing from `raw/weekly/`, rebuilds the ledger, and verifies the chain. It pushes **only** when `verify.py` reports `chain_ok`; any failure exits non-zero with nothing pushed. The workflow uses the repository's own `GITHUB_TOKEN` - no personal credentials.
+It scrapes the CMS page for the current weekly zips, downloads any that are missing from `raw/weekly/`, rebuilds the ledger, and verifies the chain. It pushes **only** when `verify.py` reports `chain_ok`; any failure exits non-zero with nothing pushed. It commits only what it produced (the rebuilt `data/` and the new zips), never other untracked files. The workflow uses the repository's own `GITHUB_TOKEN` - no personal credentials.
+
+**Status:** the workflow file is not on `main` yet. Pushing it requires a token with the `workflow` scope; until it lands, run `python refresh.py` by hand.
 
 ## Flags in the browser checker
 
