@@ -138,8 +138,10 @@ def main():
 
     # Refuse to rebuild over a dirty tree: the ledger is a chain; a half-applied
     # rebuild would publish a chain that cannot be reproduced from the repo.
-    dirty = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
-                           capture_output=True, text=True).stdout.strip()
+    # Only tracked modifications count: untracked files (and the gitignored zip
+    # this run may have just fetched) are not a half-applied commit.
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
+                           cwd=ROOT, capture_output=True, text=True).stdout.strip()
     if dirty and not args.dry_run:
         fail("git working tree is dirty; refusing to rebuild and push")
 
@@ -150,8 +152,8 @@ def main():
         print("dry-run: build + verify complete; not committing or pushing")
         return
 
-    status = subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
-                            capture_output=True, text=True).stdout
+    status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
+                            cwd=ROOT, capture_output=True, text=True).stdout.strip()
     # raw/ is gitignored, so newly fetched zips must be force-added. CMS keeps
     # only the four most recent weekly files on its page, so the zips ARE the
     # only durable copy of the source; a sha256-only record could never be
