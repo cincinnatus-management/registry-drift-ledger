@@ -17,12 +17,23 @@ CMS NPPES publishes a weekly incremental file but only keeps the four most recen
 
 ## Reproduce
 
+The source zips are committed under `raw/weekly/` (CMS keeps only the four most recent weekly files on its page, so the repo is the durable copy). To reproduce from source:
+
 ```bash
-# Fetch the weekly files listed at https://download.cms.gov/nppes/NPI_Files.html
-curl -O https://download.cms.gov/nppes/NPPES_Data_Dissemination_112326_112926_Weekly_V2.zip
 python build_ledger.py
 python verify.py
 ```
+
+## Weekly refresh
+
+`refresh.py` runs unattended every Wednesday 12:00 UTC via GitHub Actions (`.github/workflows/weekly-refresh.yml`), or by hand:
+
+```bash
+python refresh.py            # fetch, build, verify, commit, push
+python refresh.py --dry-run  # fetch, build, verify; no commit or push
+```
+
+It scrapes the CMS page for the current weekly zips, downloads any that are missing from `raw/weekly/`, rebuilds the ledger, and verifies the chain. It pushes **only** when `verify.py` reports `chain_ok`; any failure exits non-zero with nothing pushed. The workflow uses the repository's own `GITHUB_TOKEN` - no personal credentials.
 
 ## Flags in the browser checker
 
