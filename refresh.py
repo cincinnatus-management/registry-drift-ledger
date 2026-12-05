@@ -152,7 +152,8 @@ def main():
         print("dry-run: build + verify complete; not committing or pushing")
         return
 
-    status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
+    status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no",
+                             "--", "data"],
                             cwd=ROOT, capture_output=True, text=True).stdout.strip()
     # raw/ is gitignored, so newly fetched zips must be force-added. CMS keeps
     # only the four most recent weekly files on its page, so the zips ARE the
@@ -160,17 +161,24 @@ def main():
     # re-fetched once CMS rotates a file off.
     untracked_zips = subprocess.run(
         ["git", "ls-files", "--others", "--ignored", "--exclude-standard", "raw/weekly"],
-        cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    if not status.strip() and not untracked_zips:
+        cwd=ROOT, capture_output=True, text=True).stdout.split()
+    if not status and not untracked_zips:
         print("nothing to commit; repository already current")
         return
+    # Stage ONLY what this run produced: the rebuilt data/ outputs and the new
+    # source zips. Never `git add -A`: an unattended run must not sweep up
+    # unrelated untracked files (or a half-edited workflow) into a data commit.
     if untracked_zips:
-        subprocess.run(["git", "add", "-f", "raw/weekly"], cwd=ROOT, check=True)
-    subprocess.run(["git", "add", "-A"], cwd=ROOT, check=True)
-    files = subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=ROOT,
-                           capture_output=True, text=True).stdout.split()
-    msg = "Weekly refresh: new source " + ", ".join(
-        os.path.basename(f) for f in files if f.endswith(".zip")) + "; ledger rebuilt, chain verified"
+        subprocess.run(["git", "add", "-f", "--", *untracked_zips], cwd=ROOT, check=True)
+    subprocess.run(["git", "add", "--", "data"], cwd=ROOT, check=True)
+    staged = subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=ROOT,
+                            capture_output=True, text=True).stdout.split()
+    if not staged:
+        print("nothing to commit; repository already current")
+        return
+    zips = [os.path.basename(f) for f in staged if f.endswith(".zip")]
+    msg = ("Weekly refresh: new source " + ", ".join(zips) + "; " if zips else "Weekly refresh: ") \
+        + "ledger rebuilt, chain verified"
     subprocess.run(["git", "commit", "-m", msg], cwd=ROOT, check=True)
     subprocess.run(["git", "push", "origin", "HEAD"], cwd=ROOT, check=True)
     out = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
