@@ -207,16 +207,9 @@ def main():
         json.dump(summary, f, indent=1)
     with open(os.path.join(OUT, "manifest.json"), "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=1)
-    # Compact browser payload: npi -> {week_index: flags} ; small enough to fetch client-side.
-    idx = {}
-    for r in flat_rows:
-        e = idx.setdefault(r["npi"], {})
-        w = r["week"].split("/")[0]
-        flags = "".join(c for c, on in (("D", r["deactivated"]), ("R", r["reactivated"]), ("N", r["new_enumeration"])) if on)
-        e[w] = flags or "U"
-    with open(os.path.join(OUT, "npi-index.json"), "w", encoding="utf-8") as f:
-        json.dump(idx, f, separators=(",", ":"))
-    print(f"npi-index: {len(idx)} distinct NPIs")
+    # ledger.csv is a LOCAL build intermediate consumed by shard_index.py. It is not
+    # committed (it exceeds GitHub's 100 MB file limit within a year of coverage); the
+    # published browser payload is data/shards/, and ledger.json carries the chain.
     print(f"ledger: {len(blocks)} blocks, {len(flat_rows)} flat rows, head={prev_hash[:16]}")
 
 if __name__ == "__main__":

@@ -1,5 +1,257 @@
 [
  {
+  "file": "NPPES_Data_Dissemination_010526_011126_Weekly_V2.zip",
+  "sha256": "93d40b6c25de2024a2719645de7f1507c3f8ea5faa3c586913b89d4e84d2edc3",
+  "member": "npidata_pfile_20260105-20260111.csv",
+  "rows": 29583
+ },
+ {
+  "file": "NPPES_Data_Dissemination_011226_011826_Weekly_V2.zip",
+  "sha256": "a0af74661f108ae85d91ee4f565185f89f743d3e9b513d3a5028e174779f108d",
+  "member": "npidata_pfile_20260112-20260118.csv",
+  "rows": 29539
+ },
+ {
+  "file": "NPPES_Data_Dissemination_011926_012526_Weekly_V2.zip",
+  "sha256": "9efa754135c09e43051519f75e28e57573d619c1cf7fd503673e6d7c7f748e7e",
+  "member": "npidata_pfile_20260119-20260125.csv",
+  "rows": 26397
+ },
+ {
+  "file": "NPPES_Data_Dissemination_012626_020126_Weekly_V2.zip",
+  "sha256": "6360959662022d2357bb389313cc09d9fa5346168fc5e8ce4e8397c9309a5bee",
+  "member": "npidata_pfile_20260126-20260201.csv",
+  "rows": 27932
+ },
+ {
+  "file": "NPPES_Data_Dissemination_020226_020826_Weekly_V2.zip",
+  "sha256": "faa049d6f45e4a131eea51811b460a10780702fb5b256941ffc3214f0b76b83a",
+  "member": "npidata_pfile_20260202-20260208.csv",
+  "rows": 29991
+ },
+ {
+  "file": "NPPES_Data_Dissemination_020926_021526_Weekly_V2.zip",
+  "sha256": "f5f4a7087ff0a611c40d75c646fb920f6d5598913ecf1604abff2c3c83fd8404",
+  "member": "npidata_pfile_20260209-20260215.csv",
+  "rows": 30837
+ },
+ {
+  "file": "NPPES_Data_Dissemination_021626_022226_Weekly_V2.zip",
+  "sha256": "73aeff406b5c1895e4f9502adf8c3e11cbf1dd407dd43e4bfbd9ab22b68e7665",
+  "member": "npidata_pfile_20260216-20260222.csv",
+  "rows": 28250
+ },
+ {
+  "file": "NPPES_Data_Dissemination_022326_030126_Weekly_V2.zip",
+  "sha256": "567902968b42e1ab101a86ff0f8c276c42b7e66eabf9d1e7d35eb9b349968ec5",
+  "member": "npidata_pfile_20260223-20260301.csv",
+  "rows": 30139
+ },
+ {
+  "file": "NPPES_Data_Dissemination_030226_030826_Weekly_V2.zip",
+  "sha256": "016b659c043bdd1876906646ae696c22fdf42db58d908201d248debb3bcc0d4a",
+  "member": "npidata_pfile_20260302-20260308.csv",
+  "rows": 30721
+ },
+ {
+  "file": "NPPES_Data_Dissemination_030926_031526_Weekly_V2.zip",
+  "sha256": "afc3f2f0b87514ff3181069f32ef26a42e28a74f8ac45dee8908721a5998ad68",
+  "member": "npidata_pfile_20260309-20260315.csv",
+  "rows": 30972
+ },
+ {
+  "file": "NPPES_Data_Dissemination_031626_032226_Weekly_V2.zip",
+  "sha256": "d89ec89770451ef1363adccbd835917ad86e8262baa5dc5d64865dd983db09b3",
+  "member": "npidata_pfile_20260316-20260322.csv",
+  "rows": 31350
+ },
+ {
+  "file": "NPPES_Data_Dissemination_032326_032926_Weekly_V2.zip",
+  "sha256": "28ff14c135a36e7b8fd735c0c01b26cff021bd3f3629389c0b8f173565a73225",
+  "member": "npidata_pfile_20260323-20260329.csv",
+  "rows": 39379
+ },
+ {
+  "file": "NPPES_Data_Dissemination_033026_040526_Weekly_V2.zip",
+  "sha256": "c96009df01e8c3eb00f40df0267e6e4e79e3586533bd7a6c8f0339c339b93003",
+  "member": "npidata_pfile_20260330-20260405.csv",
+  "rows": 34809
+ },
+ {
+  "file": "NPPES_Data_Dissemination_040626_041226_Weekly_V2.zip",
+  "sha256": "24127cb89a6022870511e9d3119ebd64c34a6c7f4e6ce728dd10b76aa9bb8ffa",
+  "member": "npidata_pfile_20260406-20260412.csv",
+  "rows": 34984
+ },
+ {
+  "file": "NPPES_Data_Dissemination_041326_041926_Weekly_V2.zip",
+  "sha256": "789d5d5246628164ab2e31b8e20b00cfea644734538e98ac85cad5ad31624857",
+  "member": "npidata_pfile_20260413-20260419.csv",
+  "rows": 33646
+ },
+ {
+  "file": "NPPES_Data_Dissemination_042026_042626_Weekly_V2.zip",
+  "sha256": "b673f771a0e0bd00faae0296cd1f4c7312e1a84e5a7cd6270f0eac363c30e48d",
+  "member": "npidata_pfile_20260420-20260426.csv",
+  "rows": 32749
+ },
+ {
+  "file": "NPPES_Data_Dissemination_042726_050326_Weekly_V2.zip",
+  "sha256": "3e524112648f501c4ab433f414ddd4d85ca6da704b329f96c068a97eaa594e72",
+  "member": "npidata_pfile_20260427-20260503.csv",
+  "rows": 32483
+ },
+ {
+  "file": "NPPES_Data_Dissemination_050426_051026_Weekly_V2.zip",
+  "sha256": "3f12daae9ca04196d00808e804766427320b3f36fef5a547b8a1872eb2f5edfc",
+  "member": "npidata_pfile_20260504-20260510.csv",
+  "rows": 32534
+ },
+ {
+  "file": "NPPES_Data_Dissemination_051126_051726_Weekly_V2.zip",
+  "sha256": "2972a9b359502bceb405eb88b31ea9c32abf991097f3afefb469d78762828f5f",
+  "member": "npidata_pfile_20260511-20260517.csv",
+  "rows": 33383
+ },
+ {
+  "file": "NPPES_Data_Dissemination_051826_052426_Weekly_V2.zip",
+  "sha256": "8c7c939361a5356497f6a1b05d744409ce4c42255df7ce5976866f9395fc21ef",
+  "member": "npidata_pfile_20260518-20260524.csv",
+  "rows": 32520
+ },
+ {
+  "file": "NPPES_Data_Dissemination_052526_053126_Weekly_V2.zip",
+  "sha256": "f567f83a3be903357dbb57c5476d116f68328be3da49edf56ec1f1aa970bf2df",
+  "member": "npidata_pfile_20260525-20260531.csv",
+  "rows": 28199
+ },
+ {
+  "file": "NPPES_Data_Dissemination_060126_060726_Weekly_V2.zip",
+  "sha256": "45bca3dfb191998ca371e7989b59819ec802ce29aa3e070d9715b2c8a9158799",
+  "member": "npidata_pfile_20260601-20260607.csv",
+  "rows": 35825
+ },
+ {
+  "file": "NPPES_Data_Dissemination_060826_061426_Weekly_V2.zip",
+  "sha256": "1a2888eaf4e5e0a6a42fb1104bbe5678979db8aa1df5193ab9fd350de48d4720",
+  "member": "npidata_pfile_20260608-20260614.csv",
+  "rows": 34547
+ },
+ {
+  "file": "NPPES_Data_Dissemination_061526_062126_Weekly_V2.zip",
+  "sha256": "5ce37fa1922cc60a37fe4ebfbc170249355831649184e294181ba636bb44c0ab",
+  "member": "npidata_pfile_20260615-20260621.csv",
+  "rows": 33503
+ },
+ {
+  "file": "NPPES_Data_Dissemination_062226_062826_Weekly_V2.zip",
+  "sha256": "dcf0076f9a3214705fd97314769b3af5e8b2657128402f9209ae7af61c886f85",
+  "member": "npidata_pfile_20260622-20260628.csv",
+  "rows": 33998
+ },
+ {
+  "file": "NPPES_Data_Dissemination_062926_070526_Weekly_V2.zip",
+  "sha256": "9720878bff2d4e6370942d0028c4ef834380d9c53db61ca5805cbfa47e579422",
+  "member": "npidata_pfile_20260629-20260705.csv",
+  "rows": 31284
+ },
+ {
+  "file": "NPPES_Data_Dissemination_070626_071226_Weekly_V2.zip",
+  "sha256": "dfbe9f3063cee4050e3390fe03f5c0d6f0ff9babec71b7f777672343c3d177e5",
+  "member": "npidata_pfile_20260706-20260712.csv",
+  "rows": 34969
+ },
+ {
+  "file": "NPPES_Data_Dissemination_071326_071926_Weekly_V2.zip",
+  "sha256": "a96e5e822c6bb31186ab8679e0ea984a91171b605b6f1524136d14edf5ef6868",
+  "member": "npidata_pfile_20260713-20260719.csv",
+  "rows": 136313
+ },
+ {
+  "file": "NPPES_Data_Dissemination_072026_072626_Weekly_V2.zip",
+  "sha256": "5b0c550632fd72f7320b53baccd85e32bdc06a2ecf0d3d7e425e7d27108ca932",
+  "member": "npidata_pfile_20260720-20260726.csv",
+  "rows": 34826
+ },
+ {
+  "file": "NPPES_Data_Dissemination_072726_080226_Weekly_V2.zip",
+  "sha256": "d136843c7dbf5d166229eb992153a3bb7f3bf681a26c8e790f260b995c31e480",
+  "member": "npidata_pfile_20260727-20260802.csv",
+  "rows": 34926
+ },
+ {
+  "file": "NPPES_Data_Dissemination_080326_080926_Weekly_V2.zip",
+  "sha256": "8b84269bc1a8c9984f8afb6675409f1808dda97ef84eebb0a8f3583d06a2c871",
+  "member": "npidata_pfile_20260803-20260809.csv",
+  "rows": 34546
+ },
+ {
+  "file": "NPPES_Data_Dissemination_081026_081626_Weekly_V2.zip",
+  "sha256": "337175ec0ae971e4716eb6450ab56e1081a6c944b5d61cedd3ea8ac86f6b7e18",
+  "member": "npidata_pfile_20260810-20260816.csv",
+  "rows": 35294
+ },
+ {
+  "file": "NPPES_Data_Dissemination_081726_082326_Weekly_V2.zip",
+  "sha256": "d67d18c99212c9bbb257cc182df38bca63696d982a7a793bc4abbe2d01ecce80",
+  "member": "npidata_pfile_20260817-20260823.csv",
+  "rows": 35299
+ },
+ {
+  "file": "NPPES_Data_Dissemination_082426_083026_Weekly_V2.zip",
+  "sha256": "008c7d6ef528e9cb4a4bc7bc6c29f7209acb632121e55811e202e721f95a20e6",
+  "member": "npidata_pfile_20260824-20260830.csv",
+  "rows": 37944
+ },
+ {
+  "file": "NPPES_Data_Dissemination_083126_090626_Weekly_V2.zip",
+  "sha256": "12156f045c3722d163336148ec66c165e103355752260eeb6167105ac49b2c65",
+  "member": "npidata_pfile_20260831-20260906.csv",
+  "rows": 38135
+ },
+ {
+  "file": "NPPES_Data_Dissemination_090726_091326_Weekly_V2.zip",
+  "sha256": "a46550345a0662cfd8b5f1207024fc0bf89ccc462de0b82721f083830258a05e",
+  "member": "npidata_pfile_20260907-20260913.csv",
+  "rows": 29158
+ },
+ {
+  "file": "NPPES_Data_Dissemination_091426_092026_Weekly_V2.zip",
+  "sha256": "2751dd5776633397a6de34b7dca15d33df0bfdd2d23909700fca584c2eb1aee8",
+  "member": "npidata_pfile_20260914-20260920.csv",
+  "rows": 34292
+ },
+ {
+  "file": "NPPES_Data_Dissemination_092126_092726_Weekly_V2.zip",
+  "sha256": "87d1ee787b146e0ceadc8dee1497f7b6d9700681a1d9dba8c98c2c4f0d0c9aa8",
+  "member": "npidata_pfile_20260921-20260927.csv",
+  "rows": 34009
+ },
+ {
+  "file": "NPPES_Data_Dissemination_092826_100426_Weekly_V2.zip",
+  "sha256": "ff51ff7fbe5bde9bfb5d0720affe548e0371cdb79b3ffd9830887145041bd680",
+  "member": "npidata_pfile_20260928-20261004.csv",
+  "rows": 43027
+ },
+ {
+  "file": "NPPES_Data_Dissemination_100526_101126_Weekly_V2.zip",
+  "sha256": "c55ad90b8a43748b1076e4d8357c874a475ae80144b1cf24f49c62b238af5de4",
+  "member": "npidata_pfile_20261005-20261011.csv",
+  "rows": 32641
+ },
+ {
+  "file": "NPPES_Data_Dissemination_101226_101826_Weekly_V2.zip",
+  "sha256": "cc5a3c9d833e4e107ae92e20f7ccb575998e6596caae60a5ffcdba1e4c763398",
+  "member": "npidata_pfile_20261012-20261018.csv",
+  "rows": 32691
+ },
+ {
+  "file": "NPPES_Data_Dissemination_101926_102526_Weekly_V2.zip",
+  "sha256": "252d626f92e4da7309fd85e4a9aabbb3a3e94105bb64d8bd8bcc0827ca6c260d",
+  "member": "npidata_pfile_20261019-20261025.csv",
+  "rows": 31695
+ },
+ {
   "file": "NPPES_Data_Dissemination_110226_110826_Weekly_V2.zip",
   "sha256": "080d7707861576c58d769796c5991904c7bd8a183c2cb7db76159c9a98ca1e5a",
   "member": "npidata_pfile_20261102-20261108.csv",

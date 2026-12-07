@@ -7,14 +7,17 @@
    download by sha256 before trusting it (a partial or altered file is
    discarded and the run fails without pushing).
 3. Run build_ledger.py, then verify.py.
-4. Only when verify.py reports chain_ok: commit and push. Any failure exits
+   Then run shard_index.py and verify_shards.py: the browser checker reads the sharded
+   index (data/shards/), not the full ledger.csv, and verify_shards.py proves every
+   transition in ledger.csv is present in exactly one shard before anything is published.
+4. Only when every check passes: commit and push. Any failure exits
    non-zero with nothing pushed.
 
 Usage:
     refresh.py            # normal weekly run (fetch, build, verify, commit, push)
     refresh.py --dry-run  # fetch + build + verify, but do not commit or push
 """
-import argparse, hashlib, os, re, subprocess, sys, urllib.request
+import argparse, hashlib, json, os, re, subprocess, sys, urllib.request
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -147,38 +150,39 @@ def main():
 
     run([sys.executable, "build_ledger.py"])
     run([sys.executable, "verify.py"])
+    # Sharded browser index + its lossless check. The checker loads only the shards a
+    # pasted list touches, so the site scales to years of history without a giant fetch.
+    run([sys.executable, "shard_index.py"])
+    run([sys.executable, "verify_shards.py"])
 
     if args.dry_run:
-        print("dry-run: build + verify complete; not committing or pushing")
+        print("dry-run: build + verify + shard complete; not committing or pushing")
         return
 
-    status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no",
-                             "--", "data"],
+    # Published outputs only. ledger.csv (the build intermediate) and npi-index.json
+    # are deliberately NOT in this list: ledger.csv exceeds GitHub's 100 MB file limit
+    # and npi-index.json is superseded by data/shards/. Source zips are not committed
+    # either; they are re-obtainable byte-for-byte via fetch_sources.py using the
+    # sha256s in manifest.json (CMS for recent weeks, the NBER mirror for older ones).
+    published = ["data/ledger.json", "data/latest-summary.json", "data/manifest.json", "data/shards"]
+    staged = subprocess.run(["git", "status", "--porcelain", "--", *published],
                             cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    # raw/ is gitignored, so newly fetched zips must be force-added. CMS keeps
-    # only the four most recent weekly files on its page, so the zips ARE the
-    # only durable copy of the source; a sha256-only record could never be
-    # re-fetched once CMS rotates a file off.
-    untracked_zips = subprocess.run(
-        ["git", "ls-files", "--others", "--ignored", "--exclude-standard", "raw/weekly"],
-        cwd=ROOT, capture_output=True, text=True).stdout.split()
-    if not status and not untracked_zips:
+    if not staged:
         print("nothing to commit; repository already current")
         return
-    # Stage ONLY what this run produced: the rebuilt data/ outputs and the new
-    # source zips. Never `git add -A`: an unattended run must not sweep up
-    # unrelated untracked files (or a half-edited workflow) into a data commit.
-    if untracked_zips:
-        subprocess.run(["git", "add", "-f", "--", *untracked_zips], cwd=ROOT, check=True)
-    subprocess.run(["git", "add", "--", "data"], cwd=ROOT, check=True)
+    # Never `git add -A`: an unattended run must not sweep up unrelated untracked
+    # files (or a half-edited page) into a data commit.
+    subprocess.run(["git", "add", "--", *published], cwd=ROOT, check=True)
     staged = subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=ROOT,
                             capture_output=True, text=True).stdout.split()
     if not staged:
         print("nothing to commit; repository already current")
         return
-    zips = [os.path.basename(f) for f in staged if f.endswith(".zip")]
-    msg = ("Weekly refresh: new source " + ", ".join(zips) + "; " if zips else "Weekly refresh: ") \
-        + "ledger rebuilt, chain verified"
+    oversize = [f for f in staged if os.path.exists(os.path.join(ROOT, f)) and os.path.getsize(os.path.join(ROOT, f)) > 95 * 1024 * 1024]
+    if oversize:
+        fail(f"refusing to commit file(s) over 95 MB: {oversize}")
+    last = json.load(open(os.path.join(ROOT, "data", "latest-summary.json"), encoding="utf-8"))
+    msg = f"Weekly refresh: ledger through {last['latest_week_end']}, chain and shards verified"
     subprocess.run(["git", "commit", "-m", msg], cwd=ROOT, check=True)
     subprocess.run(["git", "push", "origin", "HEAD"], cwd=ROOT, check=True)
     out = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()

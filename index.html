@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Registry Drift Ledger — weekly NPI transitions from CMS NPPES</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5fff'/%3E%3Cpath d='M8 22l5-8 4 5 3-4 4 7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="description" content="Hash-chained weekly ledger of NPI registry transitions (deactivations, reactivations, new enumerations, address and taxonomy changes) built from CMS NPPES weekly incremental files. Check your own NPI list in-browser.">
 <style>
 :root{--ink:#15181d;--mut:#5b6470;--line:#e3e6ea;--bg:#fbfbfc;--acc:#0b5fff;--warn:#b45309;--bad:#b91c1c;--ok:#15803d}
@@ -41,6 +42,9 @@ button:disabled{opacity:.6;cursor:default}
 footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);font-size:.85rem;color:var(--mut)}
 ul{padding-left:20px}
 li{margin:4px 0}
+#blocks{display:block;height:400px;overflow:auto}
+#blocks thead th{position:sticky;top:0;background:#fff;z-index:1}
+#blocks thead tr,#blocks tbody{display:table;width:100%;table-layout:fixed}
 @media print{.chk{display:none}}
 </style>
 </head>
@@ -49,29 +53,29 @@ li{margin:4px 0}
 <h1>Registry Drift Ledger</h1>
 <p class="sub">A hash-chained, week-by-week record of what changed in the National Provider Identifier registry: who deactivated, who reactivated, who was newly enumerated, and which practice addresses, names, credentials, licenses and taxonomies moved. Built from the CMS NPPES weekly incremental files; every block is reproducible from the source zip's SHA-256.</p>
 
-<div class="cards" id="cards"></div>
+<div class="cards" id="cards" style="min-height:104px"></div>
 <p class="note" id="srcnote"></p>
 
 <div class="chk">
 <h2 style="margin-top:0">Check your own NPI list</h2>
-<p style="margin:8px 0 10px" class="note">Paste up to 5,000 NPIs (one per line, or comma/space separated). The list never leaves this browser tab: the check runs entirely in JavaScript against the published index.</p>
+<p style="margin:8px 0 10px" class="note">Paste up to 5,000 NPIs (one per line, or comma/space separated). The list never leaves this browser tab: the check runs entirely in JavaScript, and only the index shards your list touches are downloaded.</p>
 <textarea id="npis" placeholder="1234567893
 1720351426, 1841222965 …"></textarea>
 <button id="run">Check list</button> <button id="dl" style="background:#fff;color:var(--ink);border:1px solid #c9ced4" disabled>Download CSV</button>
-<div class="res" id="res"></div>
+<div class="res" id="res" style="min-height:56px"></div>
 </div>
 
 <h2>Weekly blocks</h2>
 <table id="blocks">
 <thead><tr><th>Week</th><th>NPIs changed</th><th>Deactivated</th><th>Reactivated</th><th>New</th><th>Chain head</th></tr></thead>
-<tbody></tbody>
+<tbody style="min-height:120px"></tbody>
 </table>
 
 <h2>How the chain works</h2>
-<p>Each weekly block stores the SHA-256 of the CMS source zip, the row count, the derived transition statistics, and the previous block's hash. Its own hash is the SHA-256 of that canonical JSON, so editing any historical block breaks every later one. <code>verify.py</code> in the repository recomputes the whole chain; the source zips remain downloadable from CMS so a third party can rebuild and compare.</p>
+<p>Each weekly block stores the SHA-256 of the CMS source zip, the row count, the derived transition statistics, and the previous block's hash. Its own hash is the SHA-256 of that canonical JSON, so editing any historical block breaks every later one. <code>verify.py</code> in the repository recomputes the whole chain. CMS keeps only the four most recent weekly files on its download page; older source zips are preserved in the repository itself and are also mirrored byte-for-byte by <a href="https://data.nber.org/npi/raw/weekly/">NBER</a>, so a third party can rebuild and compare.</p>
 
 <h2>Why weekly snapshots matter</h2>
-<p>NPPES only keeps the four most recent weekly files on its download page, and the monthly file is a current-state snapshot with no history. A provider whose record changed three weeks ago, and changed again last week, looks identical to one that never changed. For credentialing teams reconciling directory accuracy obligations, that missing history is the audit trail. This ledger starts the record now and keeps it.</p>
+<p>NPPES only keeps the four most recent weekly files on its download page, and the monthly file is a current-state snapshot with no history. A provider whose record changed three weeks ago, and changed again last week, looks identical to one that never changed. The raw weekly files can be dug out of archives, but nobody has been publishing the reconciled result: one row per NPI per week, saying what moved. This ledger does that, and keeps doing it so there is no gap from here on.</p>
 
 <h2>What's in each weekly block</h2>
 <ul>
@@ -90,11 +94,15 @@ li{margin:4px 0}
 <script>
 (async function(){
   const $ = s => document.querySelector(s);
+  // Only the two small files load up front. The NPI index is sharded (data/shards/sNNNN.json,
+  // bucket = NPI digits 1-4) and a shard is fetched only when a pasted list needs it.
   const [ledger, summary, idx] = await Promise.all([
     fetch('data/ledger.json').then(r=>r.json()),
     fetch('data/latest-summary.json').then(r=>r.json()),
-    fetch('data/npi-index.json').then(r=>r.json()).catch(()=>null)
+    fetch('data/shards/index.json').then(r=>r.json()).catch(()=>null)
   ]);
+  const weeks = idx ? idx.weeks : [];
+  const present = idx ? idx.present : {};
   const fmt = n => n.toLocaleString('en-US');
   const L = summary.latest;
   $('#cards').innerHTML = [
@@ -112,31 +120,49 @@ li{margin:4px 0}
       <td class="num">${fmt(s.reactivated)}</td><td class="num">${fmt(s.new_enumerations)}</td>
       <td><code>${b.hash.slice(0,16)}…</code></td></tr>`;
   }).join('');
+  if(!idx){ $('#run').disabled=true; $('#run').textContent='Index unavailable'; return; }
+
+  const shardCache = {};
+  function loadShard(b){
+    if(!(b in shardCache)){
+      // Store the RESOLVED Map, not the Promise, so synchronous lookups after await work.
+      shardCache[b] = fetch('data/shards/s'+b+'.json').then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); })
+        .then(j=>{ shardCache[b] = new Map(j.rows); return shardCache[b]; });
+    }
+    return shardCache[b];
+  }
   let lastRows=null;
-  $('#run').addEventListener('click',()=>{
-    if(!idx){ $('#res').style.display='block'; $('#res').innerHTML='<p class="warn">Index not loaded. Reload the page.</p>'; return; }
-    const raw=$('#npis').value;
-    const toks=raw.split(/[\s,;]+/).filter(Boolean);
-    const npis=[...new Set(toks.map(t=>t.replace(/\D/g,'')))].filter(n=>n.length===10).slice(0,5000);
-    const weeks=ledger.map(b=>b.week_start);
-    const rows=npis.map(n=>{const e=idx[n]||null;return {npi:n,weeks:e?weeks.map(w=>e[w]||''):null};});
-    const hit=rows.filter(r=>r.weeks);
-    const newly=rows.filter(r=>r.weeks&&r.weeks.some(f=>f.includes('N')));
-    const deact=rows.filter(r=>r.weeks&&r.weeks.some(f=>f.includes('D')));
-    lastRows=rows;
-    const pill=f=>!f?'<span class="pill u">—</span>':[...f].map(c=>`<span class="pill ${c.toLowerCase()}">${c}</span>`).join(' ');
+  $('#run').addEventListener('click', async ()=>{
+    const btn=$('#run'); btn.disabled=true; btn.textContent='Checking…';
     $('#res').style.display='block';
-    $('#res').innerHTML=`<p><strong>${fmt(npis.length)}</strong> valid NPIs checked. <strong>${fmt(hit.length)}</strong> had at least one transition in the covered weeks (${fmt(newly.length)} newly enumerated, ${fmt(deact.length)} with a deactivation).</p>
-      <div class="note" style="margin-bottom:6px">D = deactivated &nbsp; R = reactivated &nbsp; N = newly enumerated &nbsp; U = record updated (name / address / taxonomy / license)</div>
-      <div style="max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px"><table><thead><tr><th>NPI</th>${weeks.map(w=>`<th>${w.slice(5)}</th>`).join('')}</tr></thead>
-      <tbody>${hit.slice(0,500).map(r=>`<tr><td>${r.npi}</td>${r.weeks.map(pill).join('')}</tr>`).join('')||'<tr><td colspan="99" class="note">No listed NPI changed during the covered weeks.</td></tr>'}</tbody></table></div>
-      ${hit.length>500?`<p class="note">Showing first 500 of ${fmt(hit.length)}; use Download CSV for all.</p>`:''}`;
-    $('#dl').disabled=!(rows.length&&weeks.length);
+    try{
+      const raw=$('#npis').value;
+      const toks=raw.split(/[\s,;]+/).filter(Boolean);
+      const npis=[...new Set(toks.map(t=>t.replace(/\D/g,'')))].filter(n=>n.length===10).slice(0,5000);
+      const buckets=[...new Set(npis.map(n=>n.slice(1,5)).filter(b=>present[b]))];
+      $('#res').innerHTML='<p class="note">Loading '+buckets.length+' index shard'+(buckets.length===1?'':'s')+'…</p>';
+      await Promise.all(buckets.map(loadShard));
+      const bucketOf = n => n.slice(1,5);
+      const evFor = n => { const s = shardCache[bucketOf(n)]; return (s && present[bucketOf(n)]) ? (s.get(n) || null) : null; };
+      const rows=npis.map(n=>({npi:n, ev:evFor(n)}));
+      const hit=rows.filter(r=>r.ev);
+      const newly=rows.filter(r=>r.ev&&r.ev.some(e=>e[1].includes('N')));
+      const deact=rows.filter(r=>r.ev&&r.ev.some(e=>e[1].includes('D')));
+      lastRows=rows;
+      const pill=f=>!f?'<span class="pill u">—</span>':[...f].map(c=>`<span class="pill ${c.toLowerCase()}">${c}</span>`).join(' ');
+      $('#res').innerHTML=`<p><strong>${fmt(npis.length)}</strong> valid NPIs checked. <strong>${fmt(hit.length)}</strong> had at least one transition in the covered weeks (${fmt(newly.length)} newly enumerated, ${fmt(deact.length)} with a deactivation).</p>
+        <div class="note" style="margin-bottom:6px">D = deactivated &nbsp; R = reactivated &nbsp; N = newly enumerated &nbsp; U = record updated (name / address / taxonomy / license)</div>
+        <div style="max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px"><table><thead><tr><th>NPI</th>${weeks.map(w=>`<th>${w.slice(5)}</th>`).join('')}</tr></thead>
+        <tbody>${hit.slice(0,500).map(r=>{const m=Object.fromEntries(r.ev);return `<tr><td>${r.npi}</td>${weeks.map((w,i)=>pill(m[i])).join('')}</td></tr>`;}).join('')||'<tr><td colspan="99" class="note">No listed NPI changed during the covered weeks.</td></tr>'}</tbody></table></div>
+        ${hit.length>500?`<p class="note">Showing first 500 of ${fmt(hit.length)}; use Download CSV for all.</p>`:''}`;
+      $('#dl').disabled=!(rows.length&&weeks.length);
+    }catch(e){
+      $('#res').innerHTML='<p class="warn">Could not load the index shard ('+e.message+'). Reload and try again.</p>';
+    }finally{ btn.disabled=false; btn.textContent='Check list'; }
   });
   $('#dl').addEventListener('click',()=>{
-    const weeks=ledger.map(b=>b.week_start);
     const head=['npi',...weeks].join(',');
-    const body=lastRows.map(r=>[r.npi,...(r.weeks||weeks.map(()=>''))].join(',')).join('\n');
+    const body=lastRows.map(r=>{const m=r.ev?Object.fromEntries(r.ev):{};return [r.npi,...weeks.map((w,i)=>m[i]||'')].join(',');}).join('\n');
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([head+'\n'+body],{type:'text/csv'}));
     a.download='npi-drift-check.csv';a.click();URL.revokeObjectURL(a.href);
   });

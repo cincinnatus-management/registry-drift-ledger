@@ -6,14 +6,19 @@ Live site: https://cincinnatus-management.github.io/registry-drift-ledger/
 
 ## Why this exists
 
-CMS NPPES publishes a weekly incremental file but only keeps the four most recent weeks on its download page, and the monthly file is a current-state snapshot with no history. A provider whose record changed three weeks ago and again last week looks identical to one that never changed. Provider-data owners who need an audit trail of registry drift have nowhere to get it after the window closes. This ledger starts the record and keeps it.
+CMS NPPES publishes a weekly incremental file but only keeps the four most recent weeks on its download page, and the monthly file is a current-state snapshot with no history. A provider whose record changed three weeks ago and again last week looks identical to one that never changed.
+
+Raw weekly files are not secret: the NBER mirror (`data.nber.org/npi/raw/weekly/`) keeps most weeks back to 2015 (52/52 for 2025; 46/47 for 2026 as of December 2026), and the files are byte-identical to CMS's. What has not existed in ready-to-use form is a **reconciled, per-NPI transition history**: one row per NPI per week, with the transition type and the fields that moved, chained so any edit to an old week is detectable, and checkable in a browser against your own roster. That is what this ledger builds, and it keeps building it every week so there is no gap from here on.
 
 ## How it works
 
-1. `build_ledger.py` reads every `NPPES_Data_Dissemination_<MMDDYY>_<MMDDYY>_Weekly_V2.zip` in `raw/weekly/`, computes per-week transition statistics, and emits `docs/data/ledger.json`, `ledger.csv`, `npi-index.json` (compact browser payload), `latest-summary.json`, and `manifest.json` (source file SHA-256s).
-2. Each block stores `prev_hash`; its own `hash` is the SHA-256 of the canonical JSON of the block minus `hash`. Editing any historical block breaks every later one.
-3. `verify.py` recomputes the full chain and exits non-zero on any mismatch.
-4. The static site fetches `ledger.json` and `npi-index.json` and checks a pasted NPI list entirely in the browser. No list is transmitted anywhere.
+1. `build_ledger.py` reads every `NPPES_Data_Dissemination_<MMDDYY>_<MMDDYY>_Weekly_V2.zip` in `raw/weekly/`, computes per-week transition statistics, and emits `data/ledger.json`, `ledger.csv` (the full flat record), `latest-summary.json`, and `manifest.json` (source file SHA-256s).
+2. `shard_index.py` turns `ledger.csv` into a sharded browser index under `data/shards/`: 1,000 buckets keyed on NPI digits 1-4, each holding only the NPIs in that bucket.
+3. Each block stores `prev_hash`; its own `hash` is the SHA-256 of the canonical JSON of the block minus `hash`. Editing any historical block breaks every later one.
+4. `verify.py` recomputes the full chain and `verify_shards.py` proves the shard set is lossless (every transition in `ledger.csv` is in exactly one shard, and nothing else is). Both exit non-zero on any mismatch.
+5. The static site fetches `ledger.json`, `latest-summary.json` and the small `shards/index.json`, then fetches only the shards a pasted NPI list touches and checks the list entirely in the browser. No list is transmitted anywhere.
+
+With 45 weeks of coverage the old single index was a 46 MB download on every page load; sharded, the page loads about 13 KB and a typical roster check fetches a few shards of 20-175 KB each.
 
 ## Reproduce
 
@@ -22,20 +27,24 @@ The source zips are committed under `raw/weekly/` (CMS keeps only the four most 
 ```bash
 python build_ledger.py
 python verify.py
+python shard_index.py
+python verify_shards.py
 ```
 
 ## Weekly refresh
 
-`refresh.py` is designed to run unattended every Wednesday 12:00 UTC via GitHub Actions (`.github/workflows/weekly-refresh.yml`), or by hand:
+`refresh.py` is designed to run unattended every week (CMS posts the weekly file on a Monday), or by hand:
 
 ```bash
-python refresh.py            # fetch, build, verify, commit, push
-python refresh.py --dry-run  # fetch, build, verify; no commit or push
+python refresh.py            # fetch, build, verify, shard, verify shards, commit, push
+python refresh.py --dry-run  # fetch, build, verify, shard; no commit or push
 ```
 
-It scrapes the CMS page for the current weekly zips, downloads any that are missing from `raw/weekly/`, rebuilds the ledger, and verifies the chain. It pushes **only** when `verify.py` reports `chain_ok`; any failure exits non-zero with nothing pushed. It commits only what it produced (the rebuilt `data/` and the new zips), never other untracked files. The workflow uses the repository's own `GITHUB_TOKEN` - no personal credentials.
+It scrapes the CMS page for the current weekly zips, downloads any that are missing from `raw/weekly/`, rebuilds the ledger, verifies the chain, rebuilds the sharded index, and verifies that too. It pushes **only** when every check passes; any failure exits non-zero with nothing pushed. It commits only what it produced (the rebuilt `data/` and the new zips), never other untracked files.
 
-**Status:** the workflow file is not on `main` yet. Pushing it requires a token with the `workflow` scope; until it lands, run `python refresh.py` by hand.
+Scheduling: as of December 2026 the repository has no GitHub Actions workflow; `refresh.py` is run from the operator's machine on the host's scheduler. The script itself has no dependency on where it runs.
+
+**Status:** live site and data current through the week of 2026-11-23. Coverage is calendar-year 2026 (45 weekly blocks) and extends every week.
 
 ## Flags in the browser checker
 

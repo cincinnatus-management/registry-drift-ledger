@@ -1,3 +1,4 @@
 raw/
-*.zip
+data/ledger.csv
+data/npi-index.json
 __pycache__/
