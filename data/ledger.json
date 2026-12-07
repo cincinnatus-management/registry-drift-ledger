@@ -3218,5 +3218,75 @@
    }
   },
   "hash": "1d0b0d3df54f07a456368398de36840a4530ef379b05faa0be20e24c4d72521c"
+ },
+ {
+  "index": 46,
+  "week_start": "2026-11-30",
+  "week_end": "2026-12-06",
+  "source_file": "NPPES_Data_Dissemination_113026_120626_Weekly_V2.zip",
+  "source_sha256": "d9f4814f24a068c2b76ef3d5fdec6aac9343d872ffbc1768cc624bd3181b7d56",
+  "source_member": "npidata_pfile_20261130-20261206.csv",
+  "source_rows": 31572,
+  "prev_hash": "1d0b0d3df54f07a456368398de36840a4530ef379b05faa0be20e24c4d72521c",
+  "stats": {
+   "npis_changed": 31572,
+   "deactivated": 917,
+   "reactivated": 108,
+   "new_enumerations": 11994,
+   "top_states": {
+    "CA": 3769,
+    "FL": 2245,
+    "TX": 2165,
+    "NY": 1616,
+    "OH": 1412,
+    "MI": 1234,
+    "IL": 980,
+    "PA": 977,
+    "CO": 910,
+    "MD": 907
+   },
+   "top_taxonomies": {
+    "106S00000X": 2760,
+    "1041C0700X": 1392,
+    "363LF0000X": 1330,
+    "101YM0800X": 1274,
+    "163W00000X": 1008,
+    "363A00000X": 950,
+    "363LP0808X": 845,
+    "390200000X": 820,
+    "225100000X": 799,
+    "101YP2500X": 710
+   },
+   "field_presence": {
+    "org_name": 6532,
+    "practice_city": 30762,
+    "practice_state": 30762,
+    "practice_zip": 30762,
+    "practice_phone": 30747,
+    "mailing_city": 30762,
+    "mailing_state": 30762,
+    "mailing_zip": 30762,
+    "last_name": 24229,
+    "first_name": 24229,
+    "credential": 13369,
+    "lic_num_1": 17418,
+    "lic_state_1": 19516,
+    "tax_2": 7607,
+    "tax_3": 2994,
+    "tax_4": 1390,
+    "tax_5": 722,
+    "tax_6": 457,
+    "tax_7": 312,
+    "tax_8": 221,
+    "tax_9": 162,
+    "tax_10": 126,
+    "tax_11": 100,
+    "tax_12": 80,
+    "tax_13": 63,
+    "tax_14": 50,
+    "tax_15": 44
+   }
+  },
+  "hash": "22a75dabdec2b17c03176ca85be890d77f478a293ec340764acdee548a09fd5b"
  }
 ]

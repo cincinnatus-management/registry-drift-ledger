@@ -274,5 +274,11 @@
   "sha256": "7505d1bc29d416cac13e1515555a34e1e0236c14e03343810ad6caa63388acdb",
   "member": "npidata_pfile_20261123-20261129.csv",
   "rows": 56074
+ },
+ {
+  "file": "NPPES_Data_Dissemination_113026_120626_Weekly_V2.zip",
+  "sha256": "d9f4814f24a068c2b76ef3d5fdec6aac9343d872ffbc1768cc624bd3181b7d56",
+  "member": "npidata_pfile_20261130-20261206.csv",
+  "rows": 31572
  }
 ]
