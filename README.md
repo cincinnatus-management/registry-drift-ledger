@@ -64,6 +64,10 @@ Code in this repository is released under the MIT License.
 Maintained by Cincinnatus Management LLC, 12060 Trotwood Dr, Austin, TX 78753-6967 — info@cincinnatusmanagement.com
 
 
+## Inference
+
+Inference supported by [bf16.ai](https://bf16.ai) (1M-context uncensored LLM API · Zero Data Retention)
+
 ## Sponsor
 
 This ledger is maintained on company time by Cincinnatus Management LLC. Quarterly sponsorship terms are at <https://cincinnatus-management.github.io/trade-bom-normalizer/sponsor/>.
