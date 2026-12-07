@@ -64,14 +64,17 @@ def sha_file(p):
             h.update(chunk)
     return h.hexdigest()
 
-def read_zip_csv(path, member_glob):
+def zip_csv_member(path, member_glob):
     with zipfile.ZipFile(path) as z:
-        name = [n for n in z.namelist() if re.match(member_glob, n) and "header" not in n][0]
+        return [n for n in z.namelist() if re.match(member_glob, n) and "header" not in n][0]
+
+def iter_zip_csv(path, name):
+    """Stream rows one at a time. A weekly file can be 160+ MB (hundreds of columns per row);
+    materialising every row as a dict raised MemoryError on the full 46-week rebuild."""
+    with zipfile.ZipFile(path) as z:
         with z.open(name) as f:
             text = io.TextIOWrapper(f, encoding="utf-8-sig", newline="")
-            r = csv.DictReader(text)
-            rows = list(r)
-    return name, rows
+            yield from csv.DictReader(text)
 
 def week_label(fn):
     m = re.search(r"(\d{6})_(\d{6})_Weekly", fn)
@@ -91,14 +94,15 @@ def main():
     for zp in zips:
         fn = os.path.basename(zp)
         start, end = week_label(fn)
-        member, rows = read_zip_csv(zp, r"npidata_pfile_\d+-\d+\.csv")
+        member = zip_csv_member(zp, r"npidata_pfile_\d+-\d+\.csv")
         fh = sha_file(zp)
-        manifest.append({"file": fn, "sha256": fh, "member": member, "rows": len(rows)})
+        n_rows = 0
         changed, deact, react, new_enum = 0, 0, 0, 0
         field_delta = {}
         states = {}
         tax = {}
-        for r in rows:
+        for r in iter_zip_csv(zp, member):
+            n_rows += 1
             npi = (r.get("NPI") or "").strip()
             if not npi:
                 continue
@@ -153,6 +157,7 @@ def main():
                 "taxonomy": tx,
                 "fields_changed": ";".join(c["field"] for c in changes),
             })
+        manifest.append({"file": fn, "sha256": fh, "member": member, "rows": n_rows})
         block = {
             "index": len(blocks),
             "week_start": start,
@@ -160,7 +165,7 @@ def main():
             "source_file": fn,
             "source_sha256": fh,
             "source_member": member,
-            "source_rows": len(rows),
+            "source_rows": n_rows,
             "prev_hash": prev_hash,
             "stats": {
                 "npis_changed": changed,
@@ -175,7 +180,7 @@ def main():
         block["hash"] = sha(canon(block))
         prev_hash = block["hash"]
         blocks.append(block)
-        print(f"  {fn}: rows={len(rows)} deact={deact} react={react} new={new_enum} hash={block['hash'][:16]}")
+        print(f"  {fn}: rows={n_rows} deact={deact} react={react} new={new_enum} hash={block['hash'][:16]}")
 
     with open(os.path.join(OUT, "ledger.json"), "w", encoding="utf-8") as f:
         json.dump(blocks, f, indent=1, ensure_ascii=False)
