@@ -4,6 +4,8 @@ A hash-chained, week-by-week record of what changed in the National Provider Ide
 
 Live site: https://cincinnatus-management.github.io/registry-drift-ledger/
 
+Cincinnatus also runs a prepaid, server-verified batch API (pay in ETH or USDC on Base): https://cincinnatusmanagement.com/ups-surcharge-audit/api.html
+
 ## Why this exists
 
 CMS NPPES publishes a weekly incremental file but only keeps the four most recent weeks on its download page, and the monthly file is a current-state snapshot with no history. A provider whose record changed three weeks ago and again last week looks identical to one that never changed.
