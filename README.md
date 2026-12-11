@@ -3,6 +3,7 @@
 A hash-chained, week-by-week record of what changed in the National Provider Identifier (NPI) registry: deactivations, reactivations, new enumerations, and field-level drift to names, credentials, practice addresses, phone numbers, licenses and taxonomies.
 
 Live site: https://cincinnatus-management.github.io/registry-drift-ledger/
+Related (same publisher): [UPS/FedEx Surcharge Effective-Date Checker](https://github.com/cincinnatus-management/ups-surcharge-audit) with an opt-in prepaid batch verification API (live beta).
 
 ## Why this exists
 
